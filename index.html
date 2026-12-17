@@ -2,98 +2,200 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4d">
 <title>Qgofer · Brand acquisition</title>
 <style>
+  /* Mobile first: the base rules are the phone layout, wider screens are layered on with min-width queries. */
   :root{--bg:#f6f5f1;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e4e1d8;--accent:#0f5c4d;--accent-soft:#e1efeb;
-    --pos:#1f7a4d;--neg:#b3392f;--neu:#7a766c;--mix:#a86a12;--warn:#fff4dc}
+    --pos:#1f7a4d;--neg:#b3392f;--neu:#7a766c;--mix:#a86a12;--warn:#fff4dc;--r:14px}
   @media(prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--mute:#9a968c;--line:#2e2d2a;--accent:#5cc7ae;--accent-soft:#1b2f2a;
     --pos:#58c48a;--neg:#e5766c;--neu:#9a968c;--mix:#e0a94d;--warn:#2d2616}}
-  *{box-sizing:border-box}
-  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
-  aside{width:280px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 10px}
-  aside h1{font-size:15px;margin:0 8px 2px}
-  aside .sub{color:var(--mute);font-size:12px;margin:0 8px 14px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit}
+
+  /* top bar with the brand picker (phone) */
+  .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .logo{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--panel);display:grid;place-items:center;font-weight:700}
+  .pick{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px;text-align:left;cursor:pointer}
+  .pick b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick small{color:var(--mute)}
+
+  /* brand list: bottom sheet on phones, sidebar on desktop */
+  aside{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:84vh;overflow:auto;background:var(--panel);border-radius:20px 20px 0 0;padding:8px 10px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(105%);visibility:hidden;transition:transform .24s ease,visibility 0s .24s;box-shadow:0 -10px 34px rgba(0,0,0,.28)}
+  .nav-open aside{transform:none;visibility:visible;transition:transform .24s ease}
+  #scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s}
+  .nav-open #scrim{opacity:1;pointer-events:auto}
+  .grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+  aside h1{font-size:16px;margin:0 8px 2px}
+  aside .sub{color:var(--mute);font-size:12px;margin:0 8px 10px}
   .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:14px 8px 4px}
-  .brand{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px;border-radius:8px;cursor:pointer}
+  .brand{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;text-align:left;border:0;background:none;padding:8px;border-radius:12px;cursor:pointer}
   .brand:hover{background:var(--bg)}
   .brand.on{background:var(--accent-soft)}
-  .rk{width:22px;height:22px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
-  .brand.on .rk{background:var(--accent);color:var(--panel)}
+  .rk{width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+  .brand.on .rk,.pick .rk{background:var(--accent);color:var(--panel)}
   .bn{flex:1;min-width:0}.bn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bn small{color:var(--mute);font-size:11px}
-  .badge{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--mute)}
+  .bn small{color:var(--mute);font-size:12px}
+  .badge{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);color:var(--mute)}
   .badge.has{background:var(--accent);color:var(--panel)}
-  main{flex:1;overflow:auto;padding:24px 32px 60px}
-  .wrap{max-width:980px}
-  h2{margin:0;font-size:24px}
-  .meta{color:var(--mute);margin:2px 0 16px}
-  .tabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:1px solid var(--line);margin-bottom:20px}
-  .tabsep{width:1px;background:var(--line);margin:6px 8px}
-  .tab{border:0;background:none;color:var(--mute);font:inherit;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-  .tab.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  .badge.hot{background:var(--neg);color:#fff;margin-right:4px}
+
+  main{padding:14px 14px 20px}
+  .wrap{max-width:980px;margin:0 auto}
+
+  /* primary navigation: bottom tab bar on phones */
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .bnav button{position:relative;border:0;background:none;color:var(--mute);font-size:11px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+  .bnav button.on{color:var(--accent);font-weight:600}
+  .bnav .ic{font-size:20px;line-height:1}
+  .bnav .dot{position:absolute;top:10px;left:calc(50% + 8px)}
+
+  /* hero: who and the numbers at a glance */
+  .hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+  .hero.slim{padding:10px 14px}.hero.slim h2{font-size:17px}
+  .hero-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  h2{margin:0;font-size:22px;line-height:1.2}
+  .meta{color:var(--mute);margin:2px 0 0;font-size:13px}
+  .rankpill{flex:none;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:99px;padding:3px 11px;font-size:13px}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  .tile{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;min-height:56px}
+  .tile b{display:block;font-size:20px;line-height:1.2}
+  .tile span{color:var(--mute);font-size:12px}
+  .tile.hot b{color:var(--neg)}
+  .sent{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:12px}
+  .sent i{display:block;height:100%}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:12px;margin-top:6px}
+  .legend s{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;text-decoration:none}
+
+  /* platform selector inside Outreach */
+  .pills{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 14px;margin:0 -14px 12px;padding:2px 14px;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:none;scroll-snap-align:start;min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+  .pill.on{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+  .pill .n{opacity:.75;margin-left:4px;font-size:12px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
   .card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
-  .card ul{margin:0;padding-left:18px}.card li{margin:3px 0}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:900px){.grid{grid-template-columns:1fr}aside{width:220px}}
+  .card ul{margin:0;padding-left:18px}.card li{margin:4px 0}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .grid>.card{margin-bottom:0}
   .headline{font-size:17px;margin:0 0 4px}
   .warn{background:var(--warn);border-color:var(--mix)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px}
   .chip.mono{font-family:ui-monospace,monospace}
-  button.act{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}
+  button.act{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;min-height:44px;border-radius:10px;cursor:pointer}
   button.act.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}
-  pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;font:12.5px/1.55 ui-monospace,monospace;max-height:70vh;overflow:auto;margin:10px 0 0}
-  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-  input[type=search],select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
-  input[type=search]{flex:1;min-width:180px}
-  .hit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--neu);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,monospace;max-height:70vh;overflow:auto;margin:10px 0 0}
+
+  /* hits: filter bar and cards */
+  .fbar{position:sticky;top:64px;z-index:20;background:var(--bg);margin:0 -14px 10px;padding:8px 14px 6px}
+  input[type=search],select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%}
+  .quick{display:flex;gap:8px;overflow-x:auto;margin:8px -14px 0;padding:0 14px;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .more summary{margin-top:8px;color:var(--accent);font-size:13px;cursor:pointer;min-height:32px}
+  .more .sel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .hit{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--neu);border-radius:var(--r);padding:14px;margin-bottom:12px}
   .hit.positive{border-left-color:var(--pos)}.hit.negative{border-left-color:var(--neg)}.hit.mixed{border-left-color:var(--mix)}
-  .hit-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px;color:var(--mute)}
-  .tag{padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:11px}
+  .hit-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px;color:var(--mute)}
+  .tag{padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:12px}
   .tag.high{background:var(--neg);color:#fff;border-color:var(--neg)}
-  blockquote{margin:6px 0 10px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:15px}
-  .why{margin:6px 0}
-  .angles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-  @media(max-width:900px){.angles{grid-template-columns:1fr}}
-  .angles div{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px}
-  .angles b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
-  details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:13px}
-  dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:8px 0 0;font-size:13px}
-  dt{color:var(--mute)}dd{margin:0;word-break:break-word}
+  .tag.flag{background:var(--warn);border-color:var(--mix)}
+  .src{font-size:13px;color:var(--mute);margin-bottom:6px}.src b{color:var(--ink)}
+  blockquote{margin:6px 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:16px;line-height:1.5}
+  .heard{font-size:12px;color:var(--mix);margin:-4px 0 8px}
+  .why{margin:8px 0}
+  .angles{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .angles>div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+  .angles b{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:3px}
+  .angles button{border:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;min-height:32px;text-transform:none;letter-spacing:0}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .acts .act{flex:1 1 auto}
+  details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
+  dl{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0 0;font-size:13px}
+  dt{color:var(--mute);margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}dd{margin:0;word-break:break-word}
   .ctx{white-space:pre-wrap;font-size:13px;color:var(--mute);margin:6px 0}
-  .empty{text-align:center;color:var(--mute);padding:40px 20px;border:1px dashed var(--line);border-radius:10px}
-  .stat{display:flex;gap:24px;flex-wrap:wrap}.stat div b{display:block;font-size:22px}.stat div span{color:var(--mute);font-size:12px}
-  .barrow{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
-  .barrow .l{width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .barrow .t{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .kv{font-size:13px;margin:6px 0}.kv b{color:var(--mute);font-weight:500;display:block;font-size:12px}.kv b:not(:only-child){margin-right:6px}
+  .empty{text-align:center;color:var(--mute);padding:36px 18px;border:1px dashed var(--line);border-radius:var(--r)}
+  .barrow{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 8px;font-size:13px;margin:8px 0}
+  .barrow .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barrow .v{text-align:right}
+  .barrow .t{grid-column:1/-1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;order:3}
   .barrow .t i{display:block;height:100%;background:var(--accent)}
-  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mix);vertical-align:middle}
+  .tablewrap{overflow-x:auto;margin:0 -4px}
+  .tablewrap table{width:100%;border-collapse:collapse;font-size:13px;min-width:420px}
+  .tablewrap th{text-align:left;color:var(--mute);font-weight:500;padding:4px}.tablewrap td{padding:6px 4px;border-top:1px solid var(--line)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mix);vertical-align:middle}
   .ph{background:var(--warn);border:1px dashed var(--mix);border-radius:3px;padding:0 3px;font-family:ui-monospace,monospace;font-size:.92em}
   .card.stale{background:var(--warn);border-color:var(--mix)}
   .card .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .hit.retracted{opacity:.55}
-  .msg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .topitem{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;cursor:pointer}
+  .topitem:first-of-type{border-top:0}
+  .topitem small{color:var(--mute);display:block}
+
+  /* outreach messages */
+  .msg{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
   .msg.withdrawn{opacity:.55}
-  .msgbody{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:12px 14px;margin:6px 0 8px;font-size:14.5px}
-  .msgmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:8px}
+  .msgbody{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:10px;padding:12px;margin:6px 0 8px;font-size:15px}
+  .msgmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:8px}
   .msgmeta .over{color:var(--neg);font-weight:600}
-  .tag.flag{background:var(--warn);border-color:var(--mix)}
-  .kv{font-size:13px;margin:4px 0}.kv b{color:var(--mute);font-weight:500}
-  .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s}
+  .msgmeta .act{flex:1 1 140px}
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
   .toast.on{opacity:1}
   code{font-family:ui-monospace,monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+  /* tablet */
+  @media(min-width:640px){
+    .tiles{grid-template-columns:repeat(4,1fr)}
+    .grid{grid-template-columns:1fr 1fr}
+    .angles{grid-template-columns:repeat(3,1fr)}
+    dl{grid-template-columns:150px 1fr;gap:4px 12px}dt{margin-top:0;font-size:13px;text-transform:none;letter-spacing:0}
+    .kv b{display:inline;font-size:13px}
+    .more .sel{grid-template-columns:repeat(3,1fr)}
+    .acts .act{flex:0 0 auto}
+  }
+  /* desktop: sidebar plus top tabs */
+  @media(min-width:960px){
+    body{display:flex;height:100vh;padding-bottom:0;overflow:hidden}
+    .top,#scrim,.grab{display:none}
+    aside{position:static;transform:none;visibility:visible;width:280px;flex:none;max-height:none;border-radius:0;border-right:1px solid var(--line);padding:16px 10px;box-shadow:none}
+    main{flex:1;overflow:auto;padding:24px 32px 60px}
+    .bnav{position:static;display:flex;gap:4px;max-width:980px;margin:0 auto 16px;background:none;border-top:0;border-bottom:1px solid var(--line);padding-bottom:0}
+    .bnav button{flex-direction:row;gap:6px;min-height:44px;padding:0 16px;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+    .bnav button.on{border-bottom-color:var(--accent)}
+    .bnav .ic{font-size:15px}
+    .bnav .dot{position:static}
+    .fbar{top:-24px;margin:0 0 10px;padding:8px 0 6px}
+    .pills,.quick{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+    .toast{bottom:24px}
+    input[type=search],select{font-size:14px;min-height:38px}
+    button.act{min-height:38px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<aside>
+<header class="top">
+  <span class="logo">Q</span>
+  <button class="pick" id="pick" aria-haspopup="dialog" aria-label="Choose a brand"></button>
+</header>
+<div id="scrim"></div>
+<aside id="side" aria-label="Brands">
+  <div class="grab"></div>
   <h1>Brand acquisition</h1>
   <p class="sub">Qgofer · transcript mining</p>
   <div id="nav"></div>
 </aside>
-<main><div class="wrap" id="view"></div></main>
-<div class="toast" id="toast"></div>
+<main>
+  <nav class="bnav" id="bnav" aria-label="Sections"></nav>
+  <div class="wrap" id="view"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
 <script>window.RADAR={"dataBase": "https://qgofer-radar-data.s3.eu-north-1.amazonaws.com"};</script>
 <script>
 const $ = s => document.querySelector(s);
@@ -102,8 +204,9 @@ const list = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("
 const chips = (a, mono) => `<div class="chips">${(a||[]).map(x => `<span class="chip ${mono?"mono":""}">${esc(x)}</span>`).join("")}</div>`;
 const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1600); };
 
-let brands = [], cur = null, tab = "profile", cache = {}, msgCache = {}, promptCache = {}, config = {};
+let brands = [], cur = null, tab = "profile", lastPlat = "facebook", cache = {}, msgCache = {}, promptCache = {}, config = {}, preset = null;
 const PLATFORMS = [["facebook","Facebook"],["linkedin","LinkedIn"],["twitter","X / Twitter"],["tiktok","TikTok"],["snapchat","Snapchat"],["instagram","Instagram"]];
+const isPlat = k => PLATFORMS.some(p => p[0] === k);
 
 const RADAR = window.RADAR || null;   // set only in the published (GitHub Pages) build
 function urlFor(p){
@@ -121,6 +224,21 @@ async function api(p){
 const arr = v => Array.isArray(v) ? v : (v == null || v === "" ? [] : [v]);
 const safe = fn => (...a) => { try { return fn(...a); } catch (e) { return `<div class="card warn">Could not display this item: ${esc(e.message)}</div>`; } };
 const fail = e => { $("#view").innerHTML = `<div class="card warn"><h3>Could not load data</h3>${esc(e.message || e)}</div>`; };
+const when = t => t ? String(t).replace("T", " ").slice(0, 16) : "";
+const day = t => t ? String(t).slice(0, 10) : "";
+const mmss = s => { s = Number(s); return Number.isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}` : ""; };
+const URG = { high: 3, medium: 2, low: 1 };
+
+/* brand sheet (phone) */
+const openNav = on => document.body.classList.toggle("nav-open", on);
+$("#pick").onclick = () => openNav(true);
+$("#scrim").onclick = () => openNav(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") openNav(false); });
+
+function wireCopy(root){
+  (root || document).querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied"), () => toast("Copy failed")));
+  (root || document).querySelectorAll("[data-share]").forEach(el => el.onclick = () => navigator.share({ text: el.dataset.share }).catch(() => {}));
+}
 
 let generatedAt = null;
 async function init(){
@@ -132,6 +250,7 @@ async function init(){
   renderNav();
   const [slug, t] = location.hash.slice(1).split("/");
   if (t && ["profile","insights","hits",...(RADAR ? [] : ["prompt"]),...PLATFORMS.map(p => p[0])].includes(t)) tab = t;
+  if (isPlat(tab)) lastPlat = tab;
   select(brands.find(b => b.slug === slug) ? slug : brands[0].slug);
 }
 
@@ -146,36 +265,63 @@ function renderNav(){
   $("#nav").innerHTML = grp("person","Individuals") + grp("agency","Agencies") +
     (RADAR ? `<p class="sub" style="margin:18px 8px 0">Read-only · data updated ${esc(generatedAt ? String(generatedAt).replace("T"," ").slice(0,16) + " UTC" : "?")}</p>` : "");
   document.querySelectorAll(".brand").forEach(el => el.onclick = () => select(el.dataset.s));
+  const b = brands.find(x => x.slug === cur);
+  $("#pick").innerHTML = b ? `<span class="rk">${esc(b.rank)}</span><b>${esc(b.name)}</b><small>${esc(b.hit_count)} hits ▾</small>` : `<b>Choose a brand</b>`;
 }
 
-function select(slug){ cur = slug; location.hash = slug + "/" + tab; delete cache[slug]; delete msgCache[slug]; delete promptCache[slug]; renderNav(); render(); }
+function select(slug){
+  cur = slug; location.hash = slug + "/" + tab;
+  delete cache[slug]; delete msgCache[slug]; delete promptCache[slug];
+  openNav(false); renderNav(); render(); window.scrollTo(0, 0); $("main").scrollTop = 0;
+}
+function go(t, p){ tab = t; preset = p || null; if (isPlat(t)) lastPlat = t; location.hash = cur + "/" + tab; render(); window.scrollTo(0, 0); $("main").scrollTop = 0; }
 
 async function render(){
   const slug = cur, b = brands.find(x => x.slug === slug);
-  let mm;
+  let mm, f = null;
   try { mm = msgCache[slug] ||= await api("/api/messages/" + slug); } catch (e) { return fail(e); }
+  try { f = cache[slug] ||= await api("/api/findings/" + slug); } catch (e) { f = null; }
   if (slug !== cur) return;
   const stale = !!(mm.stale && mm.stale.is_stale);
   const cnt = k => ((mm.messages && mm.messages.platforms && mm.messages.platforms[k] && mm.messages.platforms[k].messages) || []).length;
-  const base = [["profile","Profile"],["insights","Insights"],["hits","Hits"],...(RADAR ? [] : [["prompt","Prompts"]])];
-  const btn = (k, l, extra) => `<button class="tab ${tab===k?"on":""}" data-t="${k}">${l}${extra||""}</button>`;
-  $("#view").innerHTML = `
-    <h2>${esc(b.name)}</h2>
-    <p class="meta">${b.kind==="person"?"Individual":"Agency"}${b.score != null ? ` · rank ${esc(b.rank)} · score ${b.score.toFixed(2)} · reviewer ${esc(b.reviewer)}` : ""}</p>
-    <div class="tabs">
-      ${base.map(([k,l]) => btn(k, l, k==="hits" ? ` (${esc(b.hit_count)})` : "")).join("")}
-      <span class="tabsep"></span>
-      ${PLATFORMS.map(([k,l]) => btn(k, l, (cnt(k) ? ` (${cnt(k)})` : "") + (stale && cnt(k) ? ` <span class="dot" title="Out of date: hits changed"></span>` : ""))).join("")}
-    </div>
-    <div id="body"></div>`;
-  document.querySelectorAll(".tab").forEach(el => el.onclick = () => { tab = el.dataset.t; location.hash = cur + "/" + tab; render(); });
+  const outreachN = PLATFORMS.reduce((n, [k]) => n + cnt(k), 0);
+  const act = f ? f.hits.filter(h => h.status !== "retracted") : [];
+
+  /* primary nav */
+  const TOP = [["profile","Profile","👤"],["insights","Insights","📊"],["hits","Hits","🎙"],["outreach","Outreach","💬"],...(RADAR ? [] : [["prompt","Prompts","⚙️"]])];
+  const onTop = k => k === "outreach" ? isPlat(tab) : tab === k;
+  $("#bnav").innerHTML = TOP.map(([k,l,ic]) => `<button class="${onTop(k)?"on":""}" data-t="${k}" ${onTop(k)?'aria-current="page"':""}>
+      <span class="ic">${ic}</span><span>${l}${k==="hits" && act.length ? ` ${act.length}` : ""}</span>${k==="outreach" && stale && outreachN ? `<span class="dot" title="Out of date: hits changed"></span>` : ""}</button>`).join("");
+  document.querySelectorAll("#bnav button").forEach(el => el.onclick = () => go(el.dataset.t === "outreach" ? lastPlat : el.dataset.t));
+
+  /* hero: identity and the numbers */
+  const hi = act.filter(h => h.urgency === "high").length;
+  const stations = new Set(act.map(h => h.source_name).filter(Boolean)).size;
+  const latest = act.map(h => h.captured_at).filter(Boolean).sort().pop();
+  const sent = { positive: 0, neutral: 0, negative: 0, mixed: 0 };
+  act.forEach(h => { if (h.sentiment in sent) sent[h.sentiment]++; });
+  const sc = { positive: "var(--pos)", neutral: "var(--neu)", negative: "var(--neg)", mixed: "var(--mix)" };
+  const tile = (n, l, on, cls) => `<button class="tile ${cls||""}" ${on ? `data-go="${on}"` : ""}><b>${esc(n)}</b><span>${esc(l)}</span></button>`;
+  const full = tab === "profile" || tab === "insights";
+  const hero = `<section class="hero ${full ? "" : "slim"}">
+    <div class="hero-top"><div><h2>${esc(b.name)}</h2>
+      <p class="meta">${b.kind==="person"?"Individual":"Agency"}${b.score != null ? ` · score ${b.score.toFixed(2)} · reviewer ${esc(b.reviewer)}` : ""}</p></div><span class="rankpill">#${esc(b.rank)}</span></div>
+    ${f && full ? `<div class="tiles">${tile(act.length, "radio hits", "hits")}${tile(hi, "high urgency", hi ? "hits:high" : "", hi ? "hot" : "")}${tile(stations, "stations", "insights")}${tile(latest ? day(latest).slice(5) : "—", "latest hit", "hits")}</div>
+    ${act.length ? `<div class="sent" role="img" aria-label="sentiment split">${Object.entries(sent).filter(([,n]) => n).map(([k,n]) => `<i style="width:${n/act.length*100}%;background:${sc[k]}" title="${esc(k)} ${n}"></i>`).join("")}</div>
+    <div class="legend">${Object.entries(sent).filter(([,n]) => n).map(([k,n]) => `<span><s style="background:${sc[k]}"></s>${n} ${esc(k)}</span>`).join("")}</div>` : ""}` : ""}
+  </section>`;
+
+  const pills = isPlat(tab) ? `<div class="pills" id="pills">${PLATFORMS.map(([k,l]) => `<button class="pill ${tab===k?"on":""}" data-p="${k}">${l}${cnt(k) ? `<span class="n">${cnt(k)}</span>` : ""}${stale && cnt(k) ? ` <span class="dot" title="Out of date: hits changed"></span>` : ""}</button>`).join("")}</div>` : "";
+  $("#view").innerHTML = hero + pills + `<div id="body"></div>`;
+  document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { const [t, u] = el.dataset.go.split(":"); go(t, u ? { fu: u } : null); });
+  document.querySelectorAll(".pill").forEach(el => el.onclick = () => go(el.dataset.p));
+  const on = document.querySelector(".pill.on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
+
   if (tab === "profile") return profile(b);
   if (tab === "prompt") return prompt(b);
   const plat = PLATFORMS.find(([k]) => k === tab);
   if (plat) return platformView(b, plat[0], plat[1], mm);
-  let f;
-  try { f = cache[slug] ||= await api("/api/findings/" + slug); } catch (e) { return fail(e); }
-  if (slug !== cur) return;
+  if (!f) return fail(new Error("Could not load findings"));
   if (tab === "insights") return insights(b, f);
   hits(b, f);
 }
@@ -193,7 +339,7 @@ function profile(b){
       <div class="card"><h3>What a good hit looks like</h3>${list(b.hit_signals)}</div>
       <div class="card"><h3>Sales hooks</h3>${list(b.sales_hooks)}</div>
     </div>
-    <div class="card"><h3>Search terms</h3>${chips(b.aliases)}<h3 style="margin-top:12px">Likely transcription errors</h3>${chips(b.whisper_variants,true)}
+    <div class="card" style="margin-top:12px"><h3>Search terms</h3>${chips(b.aliases)}<h3 style="margin-top:12px">Likely transcription errors</h3>${chips(b.whisper_variants,true)}
       <h3 style="margin-top:12px">Disambiguation</h3>${esc(b.disambiguation)}</div>`;
 }
 
@@ -216,7 +362,7 @@ async function prompt(b){
 function bars(obj){
   const e = Object.entries(obj || {}).map(([k,v]) => [k, Number(v)]).filter(([,v]) => Number.isFinite(v)).sort((a,b) => b[1]-a[1]).slice(0,8);
   const max = Math.max(1, ...e.map(x => x[1]));
-  return e.length ? e.map(([k,v]) => `<div class="barrow"><span class="l">${esc(k)}</span><span class="t"><i style="width:${Math.max(0, v)/max*100}%"></i></span><span>${esc(v)}</span></div>`).join("") : `<span class="meta">—</span>`;
+  return e.length ? e.map(([k,v]) => `<div class="barrow"><span class="l">${esc(k)}</span><span class="v">${esc(v)}</span><span class="t"><i style="width:${Math.max(0, v)/max*100}%"></i></span></div>`).join("") : `<span class="meta">—</span>`;
 }
 function tally(hs, key){ const o = {}; hs.forEach(h => { const k = h[key] || "unknown"; o[k] = (o[k]||0)+1; }); return o; }
 
@@ -224,25 +370,22 @@ function insights(b, f){
   const s = f.summary, hs = f.hits, act = hs.filter(h => h.status !== "retracted");
   if (!s && !hs.length) return empty(b);
   const st = (s && s.stats) || {};
+  const top = act.slice().sort((a, c) => (URG[c.urgency]||0) - (URG[a.urgency]||0) || String(c.captured_at||"").localeCompare(String(a.captured_at||""))).slice(0, 3);
   $("#body").innerHTML = `
-    <div class="card"><div class="stat">
-      <div><b>${act.length}</b><span>active hits${hs.length > act.length ? ` (${hs.length-act.length} retracted)` : ""}</span></div>
-      <div><b>${act.filter(h => h.urgency==="high").length}</b><span>high urgency</span></div>
-      <div><b>${new Set(act.map(h => h.source_name).filter(Boolean)).size}</b><span>sources</span></div>
-      ${s && s.scope ? `<div><b>${esc(s.scope.objects_scanned ?? "?")}</b><span>objects scanned</span></div>` : ""}
-    </div></div>
+    ${s && s.narrative ? `<div class="card"><h3>The read</h3>${esc(s.narrative)}</div>` : ""}
+    ${top.length ? `<div class="card"><h3>Best hits to lead with</h3>${top.map(h => `<button class="topitem" data-open="${esc(h.id)}"><b>${esc(h.source_name||"")}</b> <small>${esc(when(h.captured_at))} · ${esc(h.urgency||"")} urgency · ${esc((h.hit_type||"").replace(/_/g," "))}</small>${esc((h.verbatim_quote||h.why_it_matters||"").slice(0, 160))}${(h.verbatim_quote||"").length > 160 ? "…" : ""}</button>`).join("")}</div>` : ""}
     ${s && s.coverage ? `<div class="card"><h3>Coverage (working backwards)</h3>
-      <p style="margin:0 0 8px">${esc(String(s.coverage.newest_covered||"?").slice(0,10))} back to <b>${esc(String(s.coverage.oldest_covered||"?").slice(0,10))}</b> · ${esc(s.coverage.windows_done ?? (s.windows_processed||[]).length)} window(s) · ${esc(s.coverage.window_days_used ?? "?")} day window${s.coverage.reached_oldest_transcript ? " · reached oldest transcript" : " · older radio not yet processed"}</p>
-      ${(s.windows_processed||[]).length ? `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;color:var(--mute)"><th>Window</th><th>Transcripts</th><th>Hits</th><th>Note</th></tr>${s.windows_processed.map(w => `<tr style="border-top:1px solid var(--line)"><td>${esc(String(w.start).slice(0,10))} → ${esc(String(w.end).slice(0,10))}</td><td>${esc(w.transcripts_scanned ?? "—")}</td><td>${esc(w.hits ?? "—")}</td><td>${esc(w.note||"")}</td></tr>`).join("")}</table>` : ""}</div>` : ""}
-    ${s && s.narrative ? `<div class="card"><h3>Read</h3>${esc(s.narrative)}</div>` : ""}
+      <p style="margin:0 0 8px">${esc(day(s.coverage.newest_covered)||"?")} back to <b>${esc(day(s.coverage.oldest_covered)||"?")}</b> · ${esc(s.coverage.windows_done ?? (s.windows_processed||[]).length)} window(s) · ${esc(s.coverage.window_days_used ?? "?")} day window${s.coverage.reached_oldest_transcript ? " · reached oldest transcript" : " · older radio not yet processed"}</p>
+      ${s.scope && s.scope.objects_scanned != null ? `<p class="meta" style="margin:0 0 8px">${esc(s.scope.objects_scanned)} transcripts scanned</p>` : ""}
+      ${(s.windows_processed||[]).length ? s.windows_processed.map(w => `<div class="kv" style="border-top:1px solid var(--line);padding-top:8px"><b>${esc(day(w.start))} → ${esc(day(w.end))}</b>${esc(w.transcripts_scanned ?? "—")} transcripts · ${esc(w.hits ?? "—")} hits${w.note ? `<br><span class="meta">${esc(w.note)}</span>` : ""}</div>`).join("") : ""}</div>` : ""}
     <div class="grid">
       <div class="card"><h3>By type</h3>${bars(st.by_type || tally(act,"hit_type"))}</div>
       <div class="card"><h3>By sentiment</h3>${bars(st.by_sentiment || tally(act,"sentiment"))}</div>
       <div class="card"><h3>By source</h3>${bars(st.by_source || st.by_station || tally(act,"source_name"))}</div>
       <div class="card"><h3>By period</h3>${bars(st.by_week_or_month)}</div>
     </div>
-    ${s && s.top_outreach_hooks?.length ? `<div class="card"><h3>Top outreach hooks</h3><ol style="padding-left:20px;margin:0">${s.top_outreach_hooks.map(h => `<li>${esc(h.hook)} <span class="meta">${esc(h.channel||"")} ${(h.hit_ids||[]).map(i=>`<span class="chip mono">${esc(i)}</span>`).join(" ")}</span></li>`).join("")}</ol></div>` : ""}
-    ${s && s.email_draft ? `<div class="card"><h3>Draft email</h3><div class="ctx" style="color:var(--ink)">${esc(s.email_draft)}</div><button class="act" id="ce">Copy</button></div>` : ""}
+    ${s && s.top_outreach_hooks?.length ? `<div class="card" style="margin-top:12px"><h3>Top outreach hooks</h3><ol style="padding-left:20px;margin:0">${s.top_outreach_hooks.map(h => `<li style="margin:8px 0">${esc(h.hook)} <span class="meta">${esc(h.channel||"")} ${(h.hit_ids||[]).map(i=>`<span class="chip mono">${esc(i)}</span>`).join(" ")}</span></li>`).join("")}</ol></div>` : ""}
+    ${s && s.email_draft ? `<div class="card"><h3>Draft email</h3><div class="ctx" style="color:var(--ink)">${esc(s.email_draft)}</div><button class="act primary" id="ce">Copy email</button></div>` : ""}
     <div class="grid">
       ${s && s.top_themes?.length ? `<div class="card"><h3>Themes</h3>${list(s.top_themes.map(t => `${t.theme}: ${t.why}`))}</div>` : ""}
       ${s && s.key_voices?.length ? `<div class="card"><h3>Key voices</h3>${list(s.key_voices.map(v => `${v.name} (${v.role||"?"}), ${v.stance||""}`))}</div>` : ""}
@@ -256,6 +399,7 @@ function insights(b, f){
     </div>
     ${!s ? `<div class="card warn">No <code>summary.json</code> yet. The run may still be going.</div>` : ""}`;
   const ce = $("#ce"); if (ce) ce.onclick = () => navigator.clipboard.writeText(s.email_draft).then(() => toast("Copied"));
+  document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => go("hits", { q: el.dataset.open }));
 }
 
 const fillText = (t, key, b) => String(t ?? "")
@@ -278,11 +422,11 @@ async function platformView(b, key, label, mm){
     const msgs = ((m.platforms && m.platforms[key] && m.platforms[key].messages) || []).slice().sort((x, y) => (x.day||0) - (y.day||0));
     if (st && st.is_stale) html += `<div class="card stale"><b>These messages are out of date.</b> Since they were written: ${st.new.length} new hit(s), ${st.changed.length} edited, ${st.retracted.length} retracted. ${RADAR ? "They will be refreshed from the latest hits." : `Run the messaging prompt and choose <i>refresh</i>.<div class="row" style="margin-top:8px">${cpMsgBtn}</div>`}</div>`;
     const fu = msgs.filter(x => x.kind === "followup").length, review = msgs.filter(x => x.needs_review).length;
-    html += `<p class="meta">${msgs.length ? `Day 0 intro, then ${fu} daily follow-up${fu===1?"":"s"}` : "No messages for this platform"} · ${review} need review · written ${esc(String(m.generated_at||"?").slice(0,10))}</p>`;
+    html += `<p class="meta" style="margin:0 0 10px">${msgs.length ? `Day 0 intro, then ${fu} daily follow-up${fu===1?"":"s"}` : "No messages for this platform"} · ${review} need review · written ${esc(day(m.generated_at)||"?")}</p>`;
     html += msgs.map(safe(x => msgCard(x, key, b, mm.hit_state || {}))).join("");
   }
   $("#body").innerHTML = html;
-  document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied")));
+  wireCopy($("#body"));
   const c = $("#cpm");
   if (c) c.onclick = async () => { const d = promptCache[cur] ||= await api("/api/prompt/" + cur); navigator.clipboard.writeText(d.messages_prompt).then(() => toast("Messaging prompt copied")); };
 }
@@ -310,8 +454,11 @@ function msgCard(x, key, b, hs){
     <div class="msgbody">${fillHtml(x.body, key, b)}</div>
     <div class="msgmeta">
       <span class="${over ? "over" : ""}">${n}${lim ? ` / ${lim}` : ""} characters</span>
-      <button class="act" data-copy="${esc(copyAll)}">Copy message</button>
+    </div>
+    <div class="acts" style="margin:0 0 10px">
+      <button class="act primary" data-copy="${esc(copyAll)}">Copy message</button>
       ${tags.length ? `<button class="act" data-copy="${esc(tags.join(" "))}">Copy tags</button>` : ""}
+      ${typeof navigator !== "undefined" && navigator.share ? `<button class="act" data-share="${esc(copyAll)}">Share</button>` : ""}
     </div>
     ${arr(x.thread).length ? `<div class="kv"><b>Thread</b><ol style="margin:2px 0;padding-left:20px">${arr(x.thread).map(t => `<li>${fillHtml(t, key, b)}</li>`).join("")}</ol></div>` : ""}
     ${x.script ? `<div class="kv"><b>Script</b><div class="msgbody" style="font-size:13px">${fillHtml(typeof x.script === "string" ? x.script : JSON.stringify(x.script, null, 2), key, b)}</div></div>` : ""}
@@ -321,7 +468,7 @@ function msgCard(x, key, b, hs){
     ${x.media_suggestion ? `<div class="kv"><b>Media</b> ${esc(x.media_suggestion)}</div>` : ""}
     ${x.best_time ? `<div class="kv"><b>Suggested time</b> ${esc(x.best_time)}</div>` : ""}
     ${x.why_now ? `<div class="kv"><b>Why now</b> ${esc(x.why_now)}</div>` : ""}
-    ${x.quote_used ? `<blockquote style="font-size:13px">“${esc(x.quote_used)}”</blockquote>` : ""}
+    ${x.quote_used ? `<blockquote style="font-size:14px">“${esc(x.quote_used)}”</blockquote>` : ""}
     ${(x.source_hit_ids || []).length ? `<div class="kv"><b>Built on hits</b> ${(x.source_hit_ids).map(i => `<span class="chip mono">${esc(i)}</span>`).join(" ")}</div>` : ""}
     ${x.notes ? `<div class="kv"><b>Notes</b> ${esc(x.notes)}</div>` : ""}
   </div>`;
@@ -329,7 +476,7 @@ function msgCard(x, key, b, hs){
 
 function empty(b){
   $("#body").innerHTML = RADAR ? `<div class="empty"><b>No findings published yet for ${esc(b.name)}.</b><br>Check back after the next update.</div>`
-    : `<div class="empty"><b>No findings yet for ${esc(b.name)}.</b><br>Open the <i>Claude Code prompt</i> tab, copy it into Claude Code, and let it run.<br>Results appear here when <code>findings/${esc(b.slug)}/hits.jsonl</code> exists. Reload to refresh.</div>`;
+    : `<div class="empty"><b>No findings yet for ${esc(b.name)}.</b><br>Open the <i>Prompts</i> tab, copy the hits prompt into Claude Code, and let it run.<br>Results appear here when <code>findings/${esc(b.slug)}/hits.jsonl</code> exists. Reload to refresh.</div>`;
 }
 
 const FIELDS = [["s3_uri","S3 URI"],["captured_at","Captured"],["segment_offset","Offset"],["language","Language"],["host","Host"],["matched_term","Matched term"],
@@ -340,25 +487,38 @@ const show = v => Array.isArray(v) ? v.map(x => typeof x === "object" ? JSON.str
 
 function hits(b, f){
   if (!f.hits.length) return empty(b);
-  const hs = f.hits;
+  const hs = f.hits, p = preset || {}; preset = null;
   const opts = key => [...new Set(hs.map(h => h[key]).filter(Boolean))].sort().map(v => `<option>${esc(v)}</option>`).join("");
+  const QUICK = [["fu","high","High urgency"],["fs","positive","Positive"],["fs","negative","Negative"],["fs","mixed","Mixed"]]
+    .filter(([k, v]) => hs.some(h => h[{fu:"urgency",fs:"sentiment"}[k]] === v));
   $("#body").innerHTML = `
     ${f.bad_lines ? `<div class="card warn">${f.bad_lines} line(s) in hits.jsonl could not be parsed and were skipped.</div>` : ""}
-    <div class="bar">
-      <input type="search" id="q" placeholder="Search quotes, notes, tags…">
-      <select id="ft"><option value="">All types</option>${opts("hit_type")}</select>
-      <select id="fs"><option value="">All sentiment</option>${opts("sentiment")}</select>
-      <select id="fu"><option value="">Any urgency</option>${opts("urgency")}</select>
-      <select id="fr"><option value="">All sources</option>${opts("source_name")}</select>
+    <div class="fbar">
+      <input type="search" id="q" placeholder="Search quotes, notes, tags…" aria-label="Search hits">
+      <div class="quick" id="quick">${QUICK.map(([k, v, l]) => `<button class="pill" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>
+      <details class="more"><summary>More filters and sorting</summary><div class="sel">
+        <select id="ft" aria-label="Type"><option value="">All types</option>${opts("hit_type")}</select>
+        <select id="fs" aria-label="Sentiment"><option value="">All sentiment</option>${opts("sentiment")}</select>
+        <select id="fu" aria-label="Urgency"><option value="">Any urgency</option>${opts("urgency")}</select>
+        <select id="fr" aria-label="Source"><option value="">All sources</option>${opts("source_name")}</select>
+        <select id="so" aria-label="Sort"><option value="new">Newest first</option><option value="urg">Most urgent first</option><option value="old">Oldest first</option></select>
+      </div></details>
     </div><div id="hl"></div>`;
+  if (p.fu) $("#fu").value = p.fu;
+  if (p.q) $("#q").value = p.q;
   const run = () => {
-    const q = $("#q").value.toLowerCase(), ft = $("#ft").value, fs = $("#fs").value, fu = $("#fu").value, fr = $("#fr").value;
+    const q = $("#q").value.toLowerCase(), ft = $("#ft").value, fs = $("#fs").value, fu = $("#fu").value, fr = $("#fr").value, so = $("#so").value;
     const out = hs.filter(h => (!ft||h.hit_type===ft) && (!fs||h.sentiment===fs) && (!fu||h.urgency===fu) && (!fr||h.source_name===fr)
       && (!q || JSON.stringify(h).toLowerCase().includes(q)));
-    $("#hl").innerHTML = (`<p class="meta">${out.length} of ${hs.length} hits</p>`) + out.map(safe(hitCard)).join("");
-    document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied")));
+    const t = h => String(h.captured_at || "");
+    out.sort(so === "urg" ? (a, c) => (URG[c.urgency]||0) - (URG[a.urgency]||0) || t(c).localeCompare(t(a))
+      : so === "old" ? (a, c) => t(a).localeCompare(t(c)) : (a, c) => t(c).localeCompare(t(a)));
+    $("#hl").innerHTML = `<p class="meta" style="margin:0 0 8px">${out.length} of ${hs.length} hits</p>` + (out.length ? out.map(safe(hitCard)).join("") : `<div class="empty">No hits match these filters.</div>`);
+    wireCopy($("#hl"));
+    document.querySelectorAll("#quick .pill").forEach(el => el.classList.toggle("on", $("#"+el.dataset.k).value === el.dataset.v));
   };
-  ["q","ft","fs","fu","fr"].forEach(id => $("#"+id).oninput = run);
+  ["q","ft","fs","fu","fr","so"].forEach(id => $("#"+id).oninput = run);
+  document.querySelectorAll("#quick .pill").forEach(el => el.onclick = () => { const s = $("#"+el.dataset.k); s.value = s.value === el.dataset.v ? "" : el.dataset.v; run(); });
   run();
 }
 
@@ -367,27 +527,35 @@ function hitCard(h){
     .map(([k,l]) => `<dt>${l}</dt><dd>${esc(show(h[k]))}</dd>`).join("");
   const ent = h.entities ? Object.entries(h.entities).filter(([,v]) => arr(v).length).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(arr(v).join("; "))}</dd>`).join("") : "";
   const spk = arr(h.speakers).map(s => (s && typeof s === "object") ? `${s.name||"?"} (${s.role||"?"}${s.stance?`, ${s.stance}`:""})` : String(s)).join("; ");
-  return `<div class="hit ${esc(h.sentiment||"")} ${h.status==="retracted"?"retracted":""}">
+  const at = h.segment_offset && typeof h.segment_offset === "object" ? mmss(h.segment_offset.start_s) : "";
+  const cite = `“${h.verbatim_quote || ""}” — ${[h.source_name, h.programme, day(h.captured_at)].filter(Boolean).join(", ")}`;
+  const ang = (l, v) => `<div><b>${l}${v ? `<button data-copy="${esc(v)}">Copy</button>` : ""}</b>${esc(v||"—")}</div>`;
+  return `<article class="hit ${esc(h.sentiment||"")} ${h.status==="retracted"?"retracted":""}">
     <div class="hit-top">
-      <span class="tag">${esc(h.id||"")}</span>${h.status==="retracted" ? `<span class="tag high" title="${esc(h.retracted_reason||"")}">retracted</span>` : ""}${(h.revision||1) > 1 ? `<span class="tag">rev ${esc(h.revision)}</span>` : ""}<span class="tag">${esc((h.hit_type||"").replace(/_/g," "))}</span>
       ${h.urgency ? `<span class="tag ${h.urgency==="high"?"high":""}">${esc(h.urgency)} urgency</span>` : ""}
+      <span class="tag">${esc((h.hit_type||"").replace(/_/g," "))}</span>
       ${h.sentiment ? `<span class="tag">${esc(h.sentiment)}</span>` : ""}
-      <span>${esc([h.source_name,h.programme,h.captured_at && String(h.captured_at).slice(0,10)].filter(Boolean).join(" · "))}</span>
+      ${h.status==="retracted" ? `<span class="tag high" title="${esc(h.retracted_reason||"")}">retracted</span>` : ""}${(h.revision||1) > 1 ? `<span class="tag">rev ${esc(h.revision)}</span>` : ""}
+      ${h.confidence === "low" ? `<span class="tag flag">low confidence</span>` : ""}
     </div>
+    <div class="src"><b>${esc(h.source_name||"Radio")}</b>${h.programme ? ` · ${esc(h.programme)}` : ""} · ${esc(when(h.captured_at))}${at ? ` · at ${esc(at)}` : ""}</div>
     ${h.verbatim_quote ? `<blockquote>“${esc(h.verbatim_quote)}”</blockquote>` : ""}
+    ${h.matched_term ? `<div class="heard">Heard as: ${esc(h.matched_term)}</div>` : ""}
     ${h.why_it_matters ? `<div class="why"><b>Why it matters:</b> ${esc(h.why_it_matters)}</div>` : ""}
-    <div class="angles">
-      <div><b>Marketing angle</b>${esc(h.marketing_angle||"—")}</div>
-      <div><b>Sales angle</b>${esc(h.sales_angle||"—")}</div>
-      <div><b>Outreach hook</b>${esc(h.outreach_hook||"—")}${h.outreach_hook?` <a href="#" data-copy="${esc(h.outreach_hook)}" onclick="return false">copy</a>`:""}</div>
+    ${h.claims_and_numbers ? `<div class="kv"><b>Claims and numbers</b>${esc(h.claims_and_numbers)}</div>` : ""}
+    ${spk ? `<div class="kv"><b>Speakers</b>${esc(spk)}</div>` : ""}
+    <div class="angles">${ang("Marketing angle", h.marketing_angle)}${ang("Sales angle", h.sales_angle)}${ang("Outreach hook", h.outreach_hook)}</div>
+    ${arr(h.topic_tags).length ? `<div style="margin-top:10px">${chips(arr(h.topic_tags))}</div>` : ""}
+    <div class="acts">
+      <button class="act primary" data-copy="${esc(cite)}">Copy quote</button>
+      ${typeof navigator !== "undefined" && navigator.share ? `<button class="act" data-share="${esc(cite)}">Share</button>` : ""}
     </div>
-    ${arr(h.topic_tags).length ? `<div class="chips" style="margin-top:10px">${chips(arr(h.topic_tags))}</div>` : ""}
     <details><summary>Full detail</summary>
       ${h.context_before ? `<div class="ctx"><b>Before:</b> ${esc(h.context_before)}</div>` : ""}
       ${h.full_passage ? `<div class="ctx" style="color:var(--ink)"><b>Passage:</b> ${esc(h.full_passage)}</div>` : ""}
       ${h.context_after ? `<div class="ctx"><b>After:</b> ${esc(h.context_after)}</div>` : ""}
-      <dl>${spk ? `<dt>Speakers</dt><dd>${esc(spk)}</dd>` : ""}${rows}${ent}</dl>
-    </details></div>`;
+      <dl><dt>Hit id</dt><dd>${esc(h.id||"")}</dd>${rows}${ent}</dl>
+    </details></article>`;
 }
 
 init();
