@@ -118,6 +118,8 @@ async function api(p){
   if (!r.ok) throw new Error(`${r.status} loading ${p}`);
   return r.json();
 }
+const arr = v => Array.isArray(v) ? v : (v == null || v === "" ? [] : [v]);
+const safe = fn => (...a) => { try { return fn(...a); } catch (e) { return `<div class="card warn">Could not display this item: ${esc(e.message)}</div>`; } };
 const fail = e => { $("#view").innerHTML = `<div class="card warn"><h3>Could not load data</h3>${esc(e.message || e)}</div>`; };
 
 let generatedAt = null;
@@ -136,10 +138,10 @@ async function init(){
 function renderNav(){
   const grp = (kind, title) => `<div class="grp">${title}</div>` + brands.filter(b => b.kind === kind)
     .sort((a,b) => a.rank - b.rank).map(b => `
-      <button class="brand ${cur===b.slug?"on":""}" data-s="${b.slug}">
-        <span class="rk">${b.rank}</span>
+      <button class="brand ${cur===b.slug?"on":""}" data-s="${esc(b.slug)}">
+        <span class="rk">${esc(b.rank)}</span>
         <span class="bn"><b>${esc(b.name)}</b><small>${b.score != null ? `${b.score.toFixed(2)} · ${esc(b.reviewer)}` : (b.kind === "person" ? "Individual" : "Agency")}</small></span>
-        <span class="badge ${b.hit_count?"has":""}">${b.hit_count}</span>
+        <span class="badge ${b.hit_count?"has":""}">${esc(b.hit_count)}</span>
       </button>`).join("");
   $("#nav").innerHTML = grp("person","Individuals") + grp("agency","Agencies") +
     (RADAR ? `<p class="sub" style="margin:18px 8px 0">Read-only · data updated ${esc(generatedAt ? String(generatedAt).replace("T"," ").slice(0,16) + " UTC" : "?")}</p>` : "");
@@ -159,9 +161,9 @@ async function render(){
   const btn = (k, l, extra) => `<button class="tab ${tab===k?"on":""}" data-t="${k}">${l}${extra||""}</button>`;
   $("#view").innerHTML = `
     <h2>${esc(b.name)}</h2>
-    <p class="meta">${b.kind==="person"?"Individual":"Agency"}${b.score != null ? ` · rank ${b.rank} · score ${b.score.toFixed(2)} · reviewer ${esc(b.reviewer)}` : ""}</p>
+    <p class="meta">${b.kind==="person"?"Individual":"Agency"}${b.score != null ? ` · rank ${esc(b.rank)} · score ${b.score.toFixed(2)} · reviewer ${esc(b.reviewer)}` : ""}</p>
     <div class="tabs">
-      ${base.map(([k,l]) => btn(k, l, k==="hits" ? ` (${b.hit_count})` : "")).join("")}
+      ${base.map(([k,l]) => btn(k, l, k==="hits" ? ` (${esc(b.hit_count)})` : "")).join("")}
       <span class="tabsep"></span>
       ${PLATFORMS.map(([k,l]) => btn(k, l, (cnt(k) ? ` (${cnt(k)})` : "") + (stale && cnt(k) ? ` <span class="dot" title="Out of date: hits changed"></span>` : ""))).join("")}
     </div>
@@ -202,7 +204,9 @@ async function prompt(b){
   $("#body").innerHTML =
     box(1, "Mine the transcripts and update hits", `Asks for a window size, works backwards one window at a time and stops after each. On a re-run it can continue backwards, catch up on new radio, or re-check and correct saved hits. Writes <code>findings/${esc(b.slug)}/hits.jsonl</code>, <code>summary.json</code> and <code>checkpoint.json</code>.`, 1) +
     box(2, "Write or refresh the social messages", `Turns the hits into a Day 0 intro and one follow-up per day for Facebook, LinkedIn, X, TikTok, Snapchat and Instagram. Run it again after the hits change to refresh only what is affected. Writes <code>findings/${esc(b.slug)}/messages.json</code>.`, 2);
-  const d = promptCache[b.slug] ||= await api("/api/prompt/" + b.slug);
+  let d;
+  try { d = promptCache[b.slug] ||= await api("/api/prompt/" + b.slug); } catch (e) { return fail(e); }
+  if (cur !== b.slug || tab !== "prompt") return;
   [[1, d.prompt],[2, d.messages_prompt]].forEach(([i, t]) => {
     $("#pp"+i).textContent = t;
     $("#cp"+i).onclick = () => navigator.clipboard.writeText(t).then(() => toast("Prompt copied"));
@@ -210,9 +214,9 @@ async function prompt(b){
 }
 
 function bars(obj){
-  const e = Object.entries(obj || {}).sort((a,b) => b[1]-a[1]).slice(0,8);
+  const e = Object.entries(obj || {}).map(([k,v]) => [k, Number(v)]).filter(([,v]) => Number.isFinite(v)).sort((a,b) => b[1]-a[1]).slice(0,8);
   const max = Math.max(1, ...e.map(x => x[1]));
-  return e.length ? e.map(([k,v]) => `<div class="barrow"><span class="l">${esc(k)}</span><span class="t"><i style="width:${v/max*100}%"></i></span><span>${v}</span></div>`).join("") : `<span class="meta">—</span>`;
+  return e.length ? e.map(([k,v]) => `<div class="barrow"><span class="l">${esc(k)}</span><span class="t"><i style="width:${Math.max(0, v)/max*100}%"></i></span><span>${esc(v)}</span></div>`).join("") : `<span class="meta">—</span>`;
 }
 function tally(hs, key){ const o = {}; hs.forEach(h => { const k = h[key] || "unknown"; o[k] = (o[k]||0)+1; }); return o; }
 
@@ -275,7 +279,7 @@ async function platformView(b, key, label, mm){
     if (st && st.is_stale) html += `<div class="card stale"><b>These messages are out of date.</b> Since they were written: ${st.new.length} new hit(s), ${st.changed.length} edited, ${st.retracted.length} retracted. ${RADAR ? "They will be refreshed from the latest hits." : `Run the messaging prompt and choose <i>refresh</i>.<div class="row" style="margin-top:8px">${cpMsgBtn}</div>`}</div>`;
     const fu = msgs.filter(x => x.kind === "followup").length, review = msgs.filter(x => x.needs_review).length;
     html += `<p class="meta">${msgs.length ? `Day 0 intro, then ${fu} daily follow-up${fu===1?"":"s"}` : "No messages for this platform"} · ${review} need review · written ${esc(String(m.generated_at||"?").slice(0,10))}</p>`;
-    html += msgs.map(x => msgCard(x, key, b, mm.hit_state || {})).join("");
+    html += msgs.map(safe(x => msgCard(x, key, b, mm.hit_state || {}))).join("");
   }
   $("#body").innerHTML = html;
   document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied")));
@@ -286,7 +290,8 @@ async function platformView(b, key, label, mm){
 function msgCard(x, key, b, hs){
   const body = fillText(x.body, key, b);
   const n = key === "twitter" ? tlen(body) : body.length;
-  const over = x.char_limit && n > x.char_limit;
+  const lim = Number(x.char_limit) > 0 ? Number(x.char_limit) : null;
+  const over = lim && n > lim;
   const tags = x.hashtags || [];
   const copyAll = body + (tags.length && !tags.every(t => body.includes(t)) ? "\n\n" + tags.join(" ") : "");
   const states = (x.source_hit_ids || []).map(i => hs[i]);
@@ -298,17 +303,17 @@ function msgCard(x, key, b, hs){
   return `<div class="msg ${x.status === "withdrawn" ? "withdrawn" : ""}">
     <div class="hit-top">
       <span class="tag" style="font-weight:600">Day ${esc(x.day ?? "?")}</span><span class="tag">${x.kind === "intro" ? "Intro" : "Follow-up"}</span>
-      ${x.delivery ? `<span class="tag">${esc(x.delivery.replace(/_/g," "))}</span>` : ""}
+      ${x.delivery ? `<span class="tag">${esc(String(x.delivery).replace(/_/g," "))}</span>` : ""}
       ${x.status ? `<span class="tag">${esc(x.status)}</span>` : ""}${x.locked ? `<span class="tag">locked</span>` : ""}
       ${flags.map(f => `<span class="tag flag">${esc(f[0])}</span>`).join("")}
     </div>
     <div class="msgbody">${fillHtml(x.body, key, b)}</div>
     <div class="msgmeta">
-      <span class="${over ? "over" : ""}">${n}${x.char_limit ? ` / ${x.char_limit}` : ""} characters</span>
+      <span class="${over ? "over" : ""}">${n}${lim ? ` / ${lim}` : ""} characters</span>
       <button class="act" data-copy="${esc(copyAll)}">Copy message</button>
       ${tags.length ? `<button class="act" data-copy="${esc(tags.join(" "))}">Copy tags</button>` : ""}
     </div>
-    ${(x.thread || []).length ? `<div class="kv"><b>Thread</b><ol style="margin:2px 0;padding-left:20px">${x.thread.map(t => `<li>${fillHtml(t, key, b)}</li>`).join("")}</ol></div>` : ""}
+    ${arr(x.thread).length ? `<div class="kv"><b>Thread</b><ol style="margin:2px 0;padding-left:20px">${arr(x.thread).map(t => `<li>${fillHtml(t, key, b)}</li>`).join("")}</ol></div>` : ""}
     ${x.script ? `<div class="kv"><b>Script</b><div class="msgbody" style="font-size:13px">${fillHtml(typeof x.script === "string" ? x.script : JSON.stringify(x.script, null, 2), key, b)}</div></div>` : ""}
     ${tags.length ? `<div class="kv"><b>Tags</b>${chipRow(tags)}</div>` : ""}
     ${(x.mentions || []).length ? `<div class="kv"><b>Mentions</b>${chipRow(x.mentions.map(t => fillText(t, key, b)))}</div>` : ""}
@@ -350,7 +355,7 @@ function hits(b, f){
     const q = $("#q").value.toLowerCase(), ft = $("#ft").value, fs = $("#fs").value, fu = $("#fu").value, fr = $("#fr").value;
     const out = hs.filter(h => (!ft||h.hit_type===ft) && (!fs||h.sentiment===fs) && (!fu||h.urgency===fu) && (!fr||h.source_name===fr)
       && (!q || JSON.stringify(h).toLowerCase().includes(q)));
-    $("#hl").innerHTML = (`<p class="meta">${out.length} of ${hs.length} hits</p>`) + out.map(hitCard).join("");
+    $("#hl").innerHTML = (`<p class="meta">${out.length} of ${hs.length} hits</p>`) + out.map(safe(hitCard)).join("");
     document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied")));
   };
   ["q","ft","fs","fu","fr"].forEach(id => $("#"+id).oninput = run);
@@ -360,8 +365,8 @@ function hits(b, f){
 function hitCard(h){
   const rows = FIELDS.filter(([k]) => h[k] != null && h[k] !== "" && !(Array.isArray(h[k]) && !h[k].length))
     .map(([k,l]) => `<dt>${l}</dt><dd>${esc(show(h[k]))}</dd>`).join("");
-  const ent = h.entities ? Object.entries(h.entities).filter(([,v]) => v && v.length).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v.join("; "))}</dd>`).join("") : "";
-  const spk = (h.speakers||[]).map(s => `${s.name||"?"} (${s.role||"?"}${s.stance?`, ${s.stance}`:""})`).join("; ");
+  const ent = h.entities ? Object.entries(h.entities).filter(([,v]) => arr(v).length).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(arr(v).join("; "))}</dd>`).join("") : "";
+  const spk = arr(h.speakers).map(s => (s && typeof s === "object") ? `${s.name||"?"} (${s.role||"?"}${s.stance?`, ${s.stance}`:""})` : String(s)).join("; ");
   return `<div class="hit ${esc(h.sentiment||"")} ${h.status==="retracted"?"retracted":""}">
     <div class="hit-top">
       <span class="tag">${esc(h.id||"")}</span>${h.status==="retracted" ? `<span class="tag high" title="${esc(h.retracted_reason||"")}">retracted</span>` : ""}${(h.revision||1) > 1 ? `<span class="tag">rev ${esc(h.revision)}</span>` : ""}<span class="tag">${esc((h.hit_type||"").replace(/_/g," "))}</span>
@@ -376,7 +381,7 @@ function hitCard(h){
       <div><b>Sales angle</b>${esc(h.sales_angle||"—")}</div>
       <div><b>Outreach hook</b>${esc(h.outreach_hook||"—")}${h.outreach_hook?` <a href="#" data-copy="${esc(h.outreach_hook)}" onclick="return false">copy</a>`:""}</div>
     </div>
-    ${(h.topic_tags||[]).length ? `<div class="chips" style="margin-top:10px">${chips(h.topic_tags)}</div>` : ""}
+    ${arr(h.topic_tags).length ? `<div class="chips" style="margin-top:10px">${chips(arr(h.topic_tags))}</div>` : ""}
     <details><summary>Full detail</summary>
       ${h.context_before ? `<div class="ctx"><b>Before:</b> ${esc(h.context_before)}</div>` : ""}
       ${h.full_passage ? `<div class="ctx" style="color:var(--ink)"><b>Passage:</b> ${esc(h.full_passage)}</div>` : ""}
