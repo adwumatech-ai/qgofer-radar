@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qgofer · Brand acquisition</title>
+<style>
+  :root{--bg:#f6f5f1;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e4e1d8;--accent:#0f5c4d;--accent-soft:#e1efeb;
+    --pos:#1f7a4d;--neg:#b3392f;--neu:#7a766c;--mix:#a86a12;--warn:#fff4dc}
+  @media(prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--mute:#9a968c;--line:#2e2d2a;--accent:#5cc7ae;--accent-soft:#1b2f2a;
+    --pos:#58c48a;--neg:#e5766c;--neu:#9a968c;--mix:#e0a94d;--warn:#2d2616}}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
+  aside{width:280px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 10px}
+  aside h1{font-size:15px;margin:0 8px 2px}
+  aside .sub{color:var(--mute);font-size:12px;margin:0 8px 14px}
+  .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:14px 8px 4px}
+  .brand{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px;border-radius:8px;cursor:pointer}
+  .brand:hover{background:var(--bg)}
+  .brand.on{background:var(--accent-soft)}
+  .rk{width:22px;height:22px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+  .brand.on .rk{background:var(--accent);color:var(--panel)}
+  .bn{flex:1;min-width:0}.bn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bn small{color:var(--mute);font-size:11px}
+  .badge{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--mute)}
+  .badge.has{background:var(--accent);color:var(--panel)}
+  main{flex:1;overflow:auto;padding:24px 32px 60px}
+  .wrap{max-width:980px}
+  h2{margin:0;font-size:24px}
+  .meta{color:var(--mute);margin:2px 0 16px}
+  .tabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .tabsep{width:1px;background:var(--line);margin:6px 8px}
+  .tab{border:0;background:none;color:var(--mute);font:inherit;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  .card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+  .card ul{margin:0;padding-left:18px}.card li{margin:3px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}aside{width:220px}}
+  .headline{font-size:17px;margin:0 0 4px}
+  .warn{background:var(--warn);border-color:var(--mix)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px}
+  .chip.mono{font-family:ui-monospace,monospace}
+  button.act{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}
+  button.act.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+  pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;font:12.5px/1.55 ui-monospace,monospace;max-height:70vh;overflow:auto;margin:10px 0 0}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  input[type=search],select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+  input[type=search]{flex:1;min-width:180px}
+  .hit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--neu);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .hit.positive{border-left-color:var(--pos)}.hit.negative{border-left-color:var(--neg)}.hit.mixed{border-left-color:var(--mix)}
+  .hit-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px;color:var(--mute)}
+  .tag{padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:11px}
+  .tag.high{background:var(--neg);color:#fff;border-color:var(--neg)}
+  blockquote{margin:6px 0 10px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:15px}
+  .why{margin:6px 0}
+  .angles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  @media(max-width:900px){.angles{grid-template-columns:1fr}}
+  .angles div{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px}
+  .angles b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+  details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:13px}
+  dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:8px 0 0;font-size:13px}
+  dt{color:var(--mute)}dd{margin:0;word-break:break-word}
+  .ctx{white-space:pre-wrap;font-size:13px;color:var(--mute);margin:6px 0}
+  .empty{text-align:center;color:var(--mute);padding:40px 20px;border:1px dashed var(--line);border-radius:10px}
+  .stat{display:flex;gap:24px;flex-wrap:wrap}.stat div b{display:block;font-size:22px}.stat div span{color:var(--mute);font-size:12px}
+  .barrow{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+  .barrow .l{width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barrow .t{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .barrow .t i{display:block;height:100%;background:var(--accent)}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mix);vertical-align:middle}
+  .ph{background:var(--warn);border:1px dashed var(--mix);border-radius:3px;padding:0 3px;font-family:ui-monospace,monospace;font-size:.92em}
+  .card.stale{background:var(--warn);border-color:var(--mix)}
+  .card .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .hit.retracted{opacity:.55}
+  .msg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .msg.withdrawn{opacity:.55}
+  .msgbody{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:12px 14px;margin:6px 0 8px;font-size:14.5px}
+  .msgmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:8px}
+  .msgmeta .over{color:var(--neg);font-weight:600}
+  .tag.flag{background:var(--warn);border-color:var(--mix)}
+  .kv{font-size:13px;margin:4px 0}.kv b{color:var(--mute);font-weight:500}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s}
+  .toast.on{opacity:1}
+  code{font-family:ui-monospace,monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Brand acquisition</h1>
+  <p class="sub">Qgofer · transcript mining</p>
+  <div id="nav"></div>
+</aside>
+<main><div class="wrap" id="view"></div></main>
+<div class="toast" id="toast"></div>
+<script>window.RADAR={"dataBase": "https://qgofer-radar-data.s3.eu-north-1.amazonaws.com"};</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const list = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="meta">—</span>`;
+const chips = (a, mono) => `<div class="chips">${(a||[]).map(x => `<span class="chip ${mono?"mono":""}">${esc(x)}</span>`).join("")}</div>`;
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1600); };
+
+let brands = [], cur = null, tab = "profile", cache = {}, msgCache = {}, promptCache = {}, config = {};
+const PLATFORMS = [["facebook","Facebook"],["linkedin","LinkedIn"],["twitter","X / Twitter"],["tiktok","TikTok"],["snapchat","Snapchat"],["instagram","Instagram"]];
+
+const RADAR = window.RADAR || null;   // set only in the published (GitHub Pages) build
+function urlFor(p){
+  if (!RADAR) return p;
+  const base = (RADAR.dataBase || "").replace(/\/$/, "");
+  const m = p.match(/^\/api\/(brands|findings|messages)(?:\/(.+))?$/);
+  if (!m) throw new Error("not available on the published site");
+  return m[1] === "brands" ? `${base}/v1/index.json` : `${base}/v1/brands/${encodeURIComponent(m[2])}/${m[1]}.json`;
+}
+async function api(p){
+  const r = await fetch(urlFor(p), RADAR ? { cache: "no-cache" } : undefined);
+  if (!r.ok) throw new Error(`${r.status} loading ${p}`);
+  return r.json();
+}
+const fail = e => { $("#view").innerHTML = `<div class="card warn"><h3>Could not load data</h3>${esc(e.message || e)}</div>`; };
+
+let generatedAt = null;
+async function init(){
+  let d;
+  try { d = await api("/api/brands"); } catch (e) { return fail(e); }
+  brands = d.brands;
+  config = d.config || {};
+  generatedAt = d.generated_at || null;
+  renderNav();
+  const [slug, t] = location.hash.slice(1).split("/");
+  if (t && ["profile","insights","hits",...(RADAR ? [] : ["prompt"]),...PLATFORMS.map(p => p[0])].includes(t)) tab = t;
+  select(brands.find(b => b.slug === slug) ? slug : brands[0].slug);
+}
+
+function renderNav(){
+  const grp = (kind, title) => `<div class="grp">${title}</div>` + brands.filter(b => b.kind === kind)
+    .sort((a,b) => a.rank - b.rank).map(b => `
+      <button class="brand ${cur===b.slug?"on":""}" data-s="${b.slug}">
+        <span class="rk">${b.rank}</span>
+        <span class="bn"><b>${esc(b.name)}</b><small>${b.score != null ? `${b.score.toFixed(2)} · ${esc(b.reviewer)}` : (b.kind === "person" ? "Individual" : "Agency")}</small></span>
+        <span class="badge ${b.hit_count?"has":""}">${b.hit_count}</span>
+      </button>`).join("");
+  $("#nav").innerHTML = grp("person","Individuals") + grp("agency","Agencies") +
+    (RADAR ? `<p class="sub" style="margin:18px 8px 0">Read-only · data updated ${esc(generatedAt ? String(generatedAt).replace("T"," ").slice(0,16) + " UTC" : "?")}</p>` : "");
+  document.querySelectorAll(".brand").forEach(el => el.onclick = () => select(el.dataset.s));
+}
+
+function select(slug){ cur = slug; location.hash = slug + "/" + tab; delete cache[slug]; delete msgCache[slug]; delete promptCache[slug]; renderNav(); render(); }
+
+async function render(){
+  const slug = cur, b = brands.find(x => x.slug === slug);
+  let mm;
+  try { mm = msgCache[slug] ||= await api("/api/messages/" + slug); } catch (e) { return fail(e); }
+  if (slug !== cur) return;
+  const stale = !!(mm.stale && mm.stale.is_stale);
+  const cnt = k => ((mm.messages && mm.messages.platforms && mm.messages.platforms[k] && mm.messages.platforms[k].messages) || []).length;
+  const base = [["profile","Profile"],["insights","Insights"],["hits","Hits"],...(RADAR ? [] : [["prompt","Prompts"]])];
+  const btn = (k, l, extra) => `<button class="tab ${tab===k?"on":""}" data-t="${k}">${l}${extra||""}</button>`;
+  $("#view").innerHTML = `
+    <h2>${esc(b.name)}</h2>
+    <p class="meta">${b.kind==="person"?"Individual":"Agency"}${b.score != null ? ` · rank ${b.rank} · score ${b.score.toFixed(2)} · reviewer ${esc(b.reviewer)}` : ""}</p>
+    <div class="tabs">
+      ${base.map(([k,l]) => btn(k, l, k==="hits" ? ` (${b.hit_count})` : "")).join("")}
+      <span class="tabsep"></span>
+      ${PLATFORMS.map(([k,l]) => btn(k, l, (cnt(k) ? ` (${cnt(k)})` : "") + (stale && cnt(k) ? ` <span class="dot" title="Out of date: hits changed"></span>` : ""))).join("")}
+    </div>
+    <div id="body"></div>`;
+  document.querySelectorAll(".tab").forEach(el => el.onclick = () => { tab = el.dataset.t; location.hash = cur + "/" + tab; render(); });
+  if (tab === "profile") return profile(b);
+  if (tab === "prompt") return prompt(b);
+  const plat = PLATFORMS.find(([k]) => k === tab);
+  if (plat) return platformView(b, plat[0], plat[1], mm);
+  let f;
+  try { f = cache[slug] ||= await api("/api/findings/" + slug); } catch (e) { return fail(e); }
+  if (slug !== cur) return;
+  if (tab === "insights") return insights(b, f);
+  hits(b, f);
+}
+
+function profile(b){
+  const i = b.identity;
+  $("#body").innerHTML = `
+    ${(b.assumptions || []).length ? `<div class="card warn"><h3>Check before using</h3>${list(b.assumptions)}</div>` : ""}
+    <div class="card"><p class="headline">${esc(i.headline)}</p><div class="meta" style="margin:0">${esc(i.role)}</div></div>
+    <div class="grid">
+      <div class="card"><h3>Known for</h3>${list(i.known_for)}</div>
+      <div class="card"><h3>Why Qgofer matters to them</h3>${list(b.qgofer_value)}</div>
+      <div class="card"><h3>Audience</h3>${esc(i.audience)}</div>
+      <div class="card"><h3>Reputation stakes</h3>${esc(i.reputation_stakes)}<p class="meta" style="margin:8px 0 0">Tone: ${esc(i.tone)}</p></div>
+      <div class="card"><h3>What a good hit looks like</h3>${list(b.hit_signals)}</div>
+      <div class="card"><h3>Sales hooks</h3>${list(b.sales_hooks)}</div>
+    </div>
+    <div class="card"><h3>Search terms</h3>${chips(b.aliases)}<h3 style="margin-top:12px">Likely transcription errors</h3>${chips(b.whisper_variants,true)}
+      <h3 style="margin-top:12px">Disambiguation</h3>${esc(b.disambiguation)}</div>`;
+}
+
+async function prompt(b){
+  const box = (n, title, desc, id) => `<div class="card"><h3>${n}. ${title}</h3><p style="margin:0 0 10px">${desc}</p>
+    <div class="row"><button class="act primary" id="cp${id}">Copy prompt</button></div>
+    <details><summary>Show prompt</summary><pre class="prompt" id="pp${id}">Loading…</pre></details></div>`;
+  $("#body").innerHTML =
+    box(1, "Mine the transcripts and update hits", `Asks for a window size, works backwards one window at a time and stops after each. On a re-run it can continue backwards, catch up on new radio, or re-check and correct saved hits. Writes <code>findings/${esc(b.slug)}/hits.jsonl</code>, <code>summary.json</code> and <code>checkpoint.json</code>.`, 1) +
+    box(2, "Write or refresh the social messages", `Turns the hits into a Day 0 intro and one follow-up per day for Facebook, LinkedIn, X, TikTok, Snapchat and Instagram. Run it again after the hits change to refresh only what is affected. Writes <code>findings/${esc(b.slug)}/messages.json</code>.`, 2);
+  const d = promptCache[b.slug] ||= await api("/api/prompt/" + b.slug);
+  [[1, d.prompt],[2, d.messages_prompt]].forEach(([i, t]) => {
+    $("#pp"+i).textContent = t;
+    $("#cp"+i).onclick = () => navigator.clipboard.writeText(t).then(() => toast("Prompt copied"));
+  });
+}
+
+function bars(obj){
+  const e = Object.entries(obj || {}).sort((a,b) => b[1]-a[1]).slice(0,8);
+  const max = Math.max(1, ...e.map(x => x[1]));
+  return e.length ? e.map(([k,v]) => `<div class="barrow"><span class="l">${esc(k)}</span><span class="t"><i style="width:${v/max*100}%"></i></span><span>${v}</span></div>`).join("") : `<span class="meta">—</span>`;
+}
+function tally(hs, key){ const o = {}; hs.forEach(h => { const k = h[key] || "unknown"; o[k] = (o[k]||0)+1; }); return o; }
+
+function insights(b, f){
+  const s = f.summary, hs = f.hits, act = hs.filter(h => h.status !== "retracted");
+  if (!s && !hs.length) return empty(b);
+  const st = (s && s.stats) || {};
+  $("#body").innerHTML = `
+    <div class="card"><div class="stat">
+      <div><b>${act.length}</b><span>active hits${hs.length > act.length ? ` (${hs.length-act.length} retracted)` : ""}</span></div>
+      <div><b>${act.filter(h => h.urgency==="high").length}</b><span>high urgency</span></div>
+      <div><b>${new Set(act.map(h => h.source_name).filter(Boolean)).size}</b><span>sources</span></div>
+      ${s && s.scope ? `<div><b>${esc(s.scope.objects_scanned ?? "?")}</b><span>objects scanned</span></div>` : ""}
+    </div></div>
+    ${s && s.coverage ? `<div class="card"><h3>Coverage (working backwards)</h3>
+      <p style="margin:0 0 8px">${esc(String(s.coverage.newest_covered||"?").slice(0,10))} back to <b>${esc(String(s.coverage.oldest_covered||"?").slice(0,10))}</b> · ${esc(s.coverage.windows_done ?? (s.windows_processed||[]).length)} window(s) · ${esc(s.coverage.window_days_used ?? "?")} day window${s.coverage.reached_oldest_transcript ? " · reached oldest transcript" : " · older radio not yet processed"}</p>
+      ${(s.windows_processed||[]).length ? `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;color:var(--mute)"><th>Window</th><th>Transcripts</th><th>Hits</th><th>Note</th></tr>${s.windows_processed.map(w => `<tr style="border-top:1px solid var(--line)"><td>${esc(String(w.start).slice(0,10))} → ${esc(String(w.end).slice(0,10))}</td><td>${esc(w.transcripts_scanned ?? "—")}</td><td>${esc(w.hits ?? "—")}</td><td>${esc(w.note||"")}</td></tr>`).join("")}</table>` : ""}</div>` : ""}
+    ${s && s.narrative ? `<div class="card"><h3>Read</h3>${esc(s.narrative)}</div>` : ""}
+    <div class="grid">
+      <div class="card"><h3>By type</h3>${bars(st.by_type || tally(act,"hit_type"))}</div>
+      <div class="card"><h3>By sentiment</h3>${bars(st.by_sentiment || tally(act,"sentiment"))}</div>
+      <div class="card"><h3>By source</h3>${bars(st.by_source || st.by_station || tally(act,"source_name"))}</div>
+      <div class="card"><h3>By period</h3>${bars(st.by_week_or_month)}</div>
+    </div>
+    ${s && s.top_outreach_hooks?.length ? `<div class="card"><h3>Top outreach hooks</h3><ol style="padding-left:20px;margin:0">${s.top_outreach_hooks.map(h => `<li>${esc(h.hook)} <span class="meta">${esc(h.channel||"")} ${(h.hit_ids||[]).map(i=>`<span class="chip mono">${esc(i)}</span>`).join(" ")}</span></li>`).join("")}</ol></div>` : ""}
+    ${s && s.email_draft ? `<div class="card"><h3>Draft email</h3><div class="ctx" style="color:var(--ink)">${esc(s.email_draft)}</div><button class="act" id="ce">Copy</button></div>` : ""}
+    <div class="grid">
+      ${s && s.top_themes?.length ? `<div class="card"><h3>Themes</h3>${list(s.top_themes.map(t => `${t.theme}: ${t.why}`))}</div>` : ""}
+      ${s && s.key_voices?.length ? `<div class="card"><h3>Key voices</h3>${list(s.key_voices.map(v => `${v.name} (${v.role||"?"}), ${v.stance||""}`))}</div>` : ""}
+      ${s && s.key_stations_and_programmes?.length ? `<div class="card"><h3>Stations and programmes</h3>${list(s.key_stations_and_programmes.map(v => `${v.name}: ${v.hits} hits. ${v.note||""}`))}</div>` : ""}
+      ${s && s.marketing_ideas?.length ? `<div class="card"><h3>Marketing ideas</h3>${list(s.marketing_ideas)}</div>` : ""}
+      ${s && s.competitors_and_peers?.length ? `<div class="card"><h3>Competitors and peers</h3>${list(s.competitors_and_peers)}</div>` : ""}
+      ${s && s.profile_corrections?.length ? `<div class="card warn"><h3>Profile corrections</h3>${list(s.profile_corrections)}</div>` : ""}
+      ${s && s.risks_and_gaps?.length ? `<div class="card"><h3>Risks and gaps</h3>${list(s.risks_and_gaps)}</div>` : ""}
+      ${s && s.followups?.length ? `<div class="card"><h3>Follow-ups</h3>${list(s.followups)}</div>` : ""}
+      ${s && s.discovered_terms?.length ? `<div class="card"><h3>Discovered search terms</h3>${chips(s.discovered_terms)}</div>` : ""}
+    </div>
+    ${!s ? `<div class="card warn">No <code>summary.json</code> yet. The run may still be going.</div>` : ""}`;
+  const ce = $("#ce"); if (ce) ce.onclick = () => navigator.clipboard.writeText(s.email_draft).then(() => toast("Copied"));
+}
+
+const fillText = (t, key, b) => String(t ?? "")
+  .split("{{DEMO_LINK}}").join(config.demo_link || "{{DEMO_LINK}}")
+  .split("{{HANDLE}}").join(((b.handles || {})[key]) || "{{HANDLE}}");
+const fillHtml = (t, key, b) => esc(fillText(t, key, b)).replace(/\{\{(DEMO_LINK|HANDLE)\}\}/g, m => `<span class="ph" title="not set yet">${m}</span>`);
+const tlen = t => t.replace(/https?:\/\/\S+|\{\{DEMO_LINK\}\}/g, "x".repeat(23)).length;
+
+async function platformView(b, key, label, mm){
+  const m = mm.messages, st = mm.stale;
+  const warn = [];
+  if (!config.demo_link) warn.push(`<code>demo_link</code> is not set in <code>config.json</code>, so links show as <span class="ph">{{DEMO_LINK}}</span>.`);
+  if (!(b.handles || {})[key]) warn.push(`No ${esc(label)} handle for ${esc(b.name)} yet (<code>handles.${key}</code> in <code>brands.json</code>), so mentions show as <span class="ph">{{HANDLE}}</span>.`);
+  const warnHtml = warn.length ? `<div class="card warn"><h3>Before sending</h3><ul>${warn.map(w => `<li>${w}</li>`).join("")}</ul></div>` : "";
+  const cpMsgBtn = RADAR ? "" : `<button class="act" id="cpm">Copy messaging prompt</button>`;
+  let html = warnHtml;
+  if (!m) {
+    html += `<div class="empty"><b>No messages yet for ${esc(b.name)}.</b><br>${mm.error ? esc(mm.error) + "<br>" : ""}${RADAR ? "Nothing has been published yet." : `Run the hits prompt first, then the <i>messaging prompt</i> (Prompts tab) to create the Day 0 intro and daily follow-ups for all six platforms.<br><br>${cpMsgBtn}`}</div>`;
+  } else {
+    const msgs = ((m.platforms && m.platforms[key] && m.platforms[key].messages) || []).slice().sort((x, y) => (x.day||0) - (y.day||0));
+    if (st && st.is_stale) html += `<div class="card stale"><b>These messages are out of date.</b> Since they were written: ${st.new.length} new hit(s), ${st.changed.length} edited, ${st.retracted.length} retracted. ${RADAR ? "They will be refreshed from the latest hits." : `Run the messaging prompt and choose <i>refresh</i>.<div class="row" style="margin-top:8px">${cpMsgBtn}</div>`}</div>`;
+    const fu = msgs.filter(x => x.kind === "followup").length, review = msgs.filter(x => x.needs_review).length;
+    html += `<p class="meta">${msgs.length ? `Day 0 intro, then ${fu} daily follow-up${fu===1?"":"s"}` : "No messages for this platform"} · ${review} need review · written ${esc(String(m.generated_at||"?").slice(0,10))}</p>`;
+    html += msgs.map(x => msgCard(x, key, b, mm.hit_state || {})).join("");
+  }
+  $("#body").innerHTML = html;
+  document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied")));
+  const c = $("#cpm");
+  if (c) c.onclick = async () => { const d = promptCache[cur] ||= await api("/api/prompt/" + cur); navigator.clipboard.writeText(d.messages_prompt).then(() => toast("Messaging prompt copied")); };
+}
+
+function msgCard(x, key, b, hs){
+  const body = fillText(x.body, key, b);
+  const n = key === "twitter" ? tlen(body) : body.length;
+  const over = x.char_limit && n > x.char_limit;
+  const tags = x.hashtags || [];
+  const copyAll = body + (tags.length && !tags.every(t => body.includes(t)) ? "\n\n" + tags.join(" ") : "");
+  const states = (x.source_hit_ids || []).map(i => hs[i]);
+  const flags = [];
+  if (x.status === "withdrawn" || states.includes("retracted")) flags.push(["Source hit retracted: do not send"]);
+  else if (states.includes("changed")) flags.push(["Source hit was edited: refresh this message"]);
+  if (x.needs_review) flags.push(["Needs review" + (x.review_reason ? ": " + x.review_reason : "")]);
+  const chipRow = (a) => a && a.length ? `<div class="chips" style="margin:4px 0">${a.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : "";
+  return `<div class="msg ${x.status === "withdrawn" ? "withdrawn" : ""}">
+    <div class="hit-top">
+      <span class="tag" style="font-weight:600">Day ${esc(x.day ?? "?")}</span><span class="tag">${x.kind === "intro" ? "Intro" : "Follow-up"}</span>
+      ${x.delivery ? `<span class="tag">${esc(x.delivery.replace(/_/g," "))}</span>` : ""}
+      ${x.status ? `<span class="tag">${esc(x.status)}</span>` : ""}${x.locked ? `<span class="tag">locked</span>` : ""}
+      ${flags.map(f => `<span class="tag flag">${esc(f[0])}</span>`).join("")}
+    </div>
+    <div class="msgbody">${fillHtml(x.body, key, b)}</div>
+    <div class="msgmeta">
+      <span class="${over ? "over" : ""}">${n}${x.char_limit ? ` / ${x.char_limit}` : ""} characters</span>
+      <button class="act" data-copy="${esc(copyAll)}">Copy message</button>
+      ${tags.length ? `<button class="act" data-copy="${esc(tags.join(" "))}">Copy tags</button>` : ""}
+    </div>
+    ${(x.thread || []).length ? `<div class="kv"><b>Thread</b><ol style="margin:2px 0;padding-left:20px">${x.thread.map(t => `<li>${fillHtml(t, key, b)}</li>`).join("")}</ol></div>` : ""}
+    ${x.script ? `<div class="kv"><b>Script</b><div class="msgbody" style="font-size:13px">${fillHtml(typeof x.script === "string" ? x.script : JSON.stringify(x.script, null, 2), key, b)}</div></div>` : ""}
+    ${tags.length ? `<div class="kv"><b>Tags</b>${chipRow(tags)}</div>` : ""}
+    ${(x.mentions || []).length ? `<div class="kv"><b>Mentions</b>${chipRow(x.mentions.map(t => fillText(t, key, b)))}</div>` : ""}
+    ${x.cta_text || x.cta_url ? `<div class="kv"><b>Call to action</b> ${esc(x.cta_text || "")} → ${fillHtml(x.cta_url || "", key, b)}</div>` : ""}
+    ${x.media_suggestion ? `<div class="kv"><b>Media</b> ${esc(x.media_suggestion)}</div>` : ""}
+    ${x.best_time ? `<div class="kv"><b>Suggested time</b> ${esc(x.best_time)}</div>` : ""}
+    ${x.why_now ? `<div class="kv"><b>Why now</b> ${esc(x.why_now)}</div>` : ""}
+    ${x.quote_used ? `<blockquote style="font-size:13px">“${esc(x.quote_used)}”</blockquote>` : ""}
+    ${(x.source_hit_ids || []).length ? `<div class="kv"><b>Built on hits</b> ${(x.source_hit_ids).map(i => `<span class="chip mono">${esc(i)}</span>`).join(" ")}</div>` : ""}
+    ${x.notes ? `<div class="kv"><b>Notes</b> ${esc(x.notes)}</div>` : ""}
+  </div>`;
+}
+
+function empty(b){
+  $("#body").innerHTML = RADAR ? `<div class="empty"><b>No findings published yet for ${esc(b.name)}.</b><br>Check back after the next update.</div>`
+    : `<div class="empty"><b>No findings yet for ${esc(b.name)}.</b><br>Open the <i>Claude Code prompt</i> tab, copy it into Claude Code, and let it run.<br>Results appear here when <code>findings/${esc(b.slug)}/hits.jsonl</code> exists. Reload to refresh.</div>`;
+}
+
+const FIELDS = [["s3_uri","S3 URI"],["captured_at","Captured"],["segment_offset","Offset"],["language","Language"],["host","Host"],["matched_term","Matched term"],
+  ["transcription_quality","Transcript quality"],["sentiment_reason","Sentiment reason"],["stance","Stance"],["claims_and_numbers","Claims and numbers"],
+  ["controversy_level","Controversy"],["reach_signals","Reach signals"],["story_cluster","Story cluster"],["related_hit_ids","Related hits"],
+  ["suggested_qgofer_feature","Qgofer feature"],["confidence","Match confidence"],["notes","Notes"]];
+const show = v => Array.isArray(v) ? v.map(x => typeof x === "object" ? JSON.stringify(x) : x).join("; ") : typeof v === "object" ? JSON.stringify(v) : v;
+
+function hits(b, f){
+  if (!f.hits.length) return empty(b);
+  const hs = f.hits;
+  const opts = key => [...new Set(hs.map(h => h[key]).filter(Boolean))].sort().map(v => `<option>${esc(v)}</option>`).join("");
+  $("#body").innerHTML = `
+    ${f.bad_lines ? `<div class="card warn">${f.bad_lines} line(s) in hits.jsonl could not be parsed and were skipped.</div>` : ""}
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search quotes, notes, tags…">
+      <select id="ft"><option value="">All types</option>${opts("hit_type")}</select>
+      <select id="fs"><option value="">All sentiment</option>${opts("sentiment")}</select>
+      <select id="fu"><option value="">Any urgency</option>${opts("urgency")}</select>
+      <select id="fr"><option value="">All sources</option>${opts("source_name")}</select>
+    </div><div id="hl"></div>`;
+  const run = () => {
+    const q = $("#q").value.toLowerCase(), ft = $("#ft").value, fs = $("#fs").value, fu = $("#fu").value, fr = $("#fr").value;
+    const out = hs.filter(h => (!ft||h.hit_type===ft) && (!fs||h.sentiment===fs) && (!fu||h.urgency===fu) && (!fr||h.source_name===fr)
+      && (!q || JSON.stringify(h).toLowerCase().includes(q)));
+    $("#hl").innerHTML = (`<p class="meta">${out.length} of ${hs.length} hits</p>`) + out.map(hitCard).join("");
+    document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied")));
+  };
+  ["q","ft","fs","fu","fr"].forEach(id => $("#"+id).oninput = run);
+  run();
+}
+
+function hitCard(h){
+  const rows = FIELDS.filter(([k]) => h[k] != null && h[k] !== "" && !(Array.isArray(h[k]) && !h[k].length))
+    .map(([k,l]) => `<dt>${l}</dt><dd>${esc(show(h[k]))}</dd>`).join("");
+  const ent = h.entities ? Object.entries(h.entities).filter(([,v]) => v && v.length).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v.join("; "))}</dd>`).join("") : "";
+  const spk = (h.speakers||[]).map(s => `${s.name||"?"} (${s.role||"?"}${s.stance?`, ${s.stance}`:""})`).join("; ");
+  return `<div class="hit ${esc(h.sentiment||"")} ${h.status==="retracted"?"retracted":""}">
+    <div class="hit-top">
+      <span class="tag">${esc(h.id||"")}</span>${h.status==="retracted" ? `<span class="tag high" title="${esc(h.retracted_reason||"")}">retracted</span>` : ""}${(h.revision||1) > 1 ? `<span class="tag">rev ${esc(h.revision)}</span>` : ""}<span class="tag">${esc((h.hit_type||"").replace(/_/g," "))}</span>
+      ${h.urgency ? `<span class="tag ${h.urgency==="high"?"high":""}">${esc(h.urgency)} urgency</span>` : ""}
+      ${h.sentiment ? `<span class="tag">${esc(h.sentiment)}</span>` : ""}
+      <span>${esc([h.source_name,h.programme,h.captured_at && String(h.captured_at).slice(0,10)].filter(Boolean).join(" · "))}</span>
+    </div>
+    ${h.verbatim_quote ? `<blockquote>“${esc(h.verbatim_quote)}”</blockquote>` : ""}
+    ${h.why_it_matters ? `<div class="why"><b>Why it matters:</b> ${esc(h.why_it_matters)}</div>` : ""}
+    <div class="angles">
+      <div><b>Marketing angle</b>${esc(h.marketing_angle||"—")}</div>
+      <div><b>Sales angle</b>${esc(h.sales_angle||"—")}</div>
+      <div><b>Outreach hook</b>${esc(h.outreach_hook||"—")}${h.outreach_hook?` <a href="#" data-copy="${esc(h.outreach_hook)}" onclick="return false">copy</a>`:""}</div>
+    </div>
+    ${(h.topic_tags||[]).length ? `<div class="chips" style="margin-top:10px">${chips(h.topic_tags)}</div>` : ""}
+    <details><summary>Full detail</summary>
+      ${h.context_before ? `<div class="ctx"><b>Before:</b> ${esc(h.context_before)}</div>` : ""}
+      ${h.full_passage ? `<div class="ctx" style="color:var(--ink)"><b>Passage:</b> ${esc(h.full_passage)}</div>` : ""}
+      ${h.context_after ? `<div class="ctx"><b>After:</b> ${esc(h.context_after)}</div>` : ""}
+      <dl>${spk ? `<dt>Speakers</dt><dd>${esc(spk)}</dd>` : ""}${rows}${ent}</dl>
+    </details></div>`;
+}
+
+init();
+</script>
+</body>
+</html>
